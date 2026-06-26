@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day Care - Where Little Minds Grow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #FAF5EB;
+      color: #4A3F35;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Fredoka One', cursive;
+      color: #4A3F35;
+    }
+
+    /* ─── LOADING SCREEN ─── */
+    #loader {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #FAF0E6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-icon {
+      font-size: 5rem;
+      animation: bounceLoader 1.2s infinite;
+    }
+
+    @keyframes bounceLoader {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-18px); }
+    }
+
+    .loader-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.8rem;
+      color: #E07A5F;
+      margin-top: 1rem;
+      animation: fadePulse 2s infinite;
+    }
+
+    .loader-msg {
+      font-size: 1.2rem;
+      color: #7A9E7E;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      animation: fadePulse 2s infinite 0.5s;
+    }
+
+    @keyframes fadePulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    .loader-bar-wrap {
+      width: 280px;
+      height: 6px;
+      background: rgba(224, 122, 95, 0.2);
+      border-radius: 3px;
+      margin-top: 2rem;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: #E07A5F;
+      border-radius: 3px;
+      animation: fillBar 2s linear forwards;
+    }
+
+    @keyframes fillBar {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 5%;
+      background: #FDF8F0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 15px rgba(139, 111, 71, 0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      color: #E07A5F;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      font-size: 2rem;
+      display: inline-block;
+      animation: bounceLogo 2s infinite;
+    }
+
+    @keyframes bounceLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #6B5B4E;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+      transition: all 0.3s;
+    }
+
+    nav a:hover {
+      background: #E07A5F;
+      color: #fff;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 5px;
+    }
+
+    .hamburger span {
+      width: 28px;
+      height: 3px;
+      background: #E07A5F;
+      border-radius: 3px;
+      transition: 0.3s;
+    }
+
+    /* ─── HERO SLIDESHOW ─── */
+    .hero {
+      position: relative;
+      background: #FAF0E6;
+      overflow: hidden;
+    }
+
+    .slideshow {
+      position: relative;
+      width: 100%;
+      max-height: 600px;
+      overflow: hidden;
+    }
+
+    .slides {
+      position: relative;
+      width: 100%;
+      height: 560px;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to top, rgba(74, 63, 53, 0.6) 0%, rgba(74, 63, 53, 0.1) 50%, rgba(74, 63, 53, 0.2) 100%);
+    }
+
+    .slide-caption {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      color: #E07A5F;
+      white-space: nowrap;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+    }
+
+    .slide-title {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+      width: 90%;
+      max-width: 700px;
+    }
+
+    .slide-title h1 {
+      font-size: 4rem;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      margin-bottom: 0.5rem;
+    }
+
+    .slide-title p {
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .slide-dots {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .dot.active {
+      background: #fff;
+      border-color: #fff;
+      transform: scale(1.2);
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section {
+      padding: 5rem 5%;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      color: #4A3F35;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #8B6F47;
+      margin-bottom: 3rem;
+      max-width: 550px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ─── ABOUT ─── */
+    .about {
+      background: #FFF;
+    }
+
+    .about-rows {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .about-row {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      background: #FAF5EB;
+      border-radius: 22px;
+      box-shadow: 0 5px 20px rgba(139, 111, 71, 0.06);
+    }
+
+    .about-row:nth-child(even) {
+      flex-direction: row-reverse;
+    }
+
+    .about-row-image {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .about-row-image.in-view {
+      animation: slideImgLeft 0.9s ease forwards;
+    }
+
+    .about-row:nth-child(even) .about-row-image.in-view {
+      animation: slideImgRight 0.9s ease forwards;
+    }
+
+    .about-row-image img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      display: block;
+      border-radius: 22px 0 0 22px;
+    }
+
+    .about-row:nth-child(even) .about-row-image img {
+      border-radius: 0 22px 22px 0;
+    }
+
+    .about-row-text {
+      flex: 1;
+      padding: 2.5rem;
+    }
+
+    .about-row-text.in-view {
+      animation: slideTextRight 0.9s ease forwards;
+    }
+
+    .about-row:nth-child(even) .about-row-text.in-view {
+      animation: slideTextLeft 0.9s ease forwards;
+    }
+
+    @keyframes slideImgLeft {
+      0% { opacity: 0; transform: translateX(-70px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideImgRight {
+      0% { opacity: 0; transform: translateX(70px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideTextRight {
+      0% { opacity: 0; transform: translateX(70px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideTextLeft {
+      0% { opacity: 0; transform: translateX(-70px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .about-row-text h3 {
+      font-size: 1.5rem;
+      color: #E07A5F;
+      margin-bottom: 0.8rem;
+    }
+
+    .about-row-text p {
+      font-size: 1.05rem;
+      color: #6B5B4E;
+      line-height: 1.8;
+    }
+
+    /* ─── ACTIVITIES ─── */
+    .activities {
+      background: #FAF5EB;
+    }
+
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .activity-card {
+      background: #FFF;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(139, 111, 71, 0.06);
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .activity-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 35px rgba(139, 111, 71, 0.12);
+    }
+
+    .activity-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .activity-card-body {
+      padding: 1.5rem;
+    }
+
+    .activity-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: #E07A5F;
+    }
+
+    .activity-card p {
+      color: #8B6F47;
+      font-size: 0.95rem;
+    }
+
+    /* ─── GALLERY ─── */
+    .gallery {
+      background: #FFF;
+      overflow: hidden;
+    }
+
+    .gallery-scroll {
+      display: flex;
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      overflow: hidden;
+      height: 520px;
+    }
+
+    .gallery-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .gallery-col-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      animation-duration: 45s;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    .gallery-col:nth-child(1) .gallery-col-inner,
+    .gallery-col:nth-child(3) .gallery-col-inner {
+      animation-name: scrollUp;
+    }
+
+    .gallery-col:nth-child(2) .gallery-col-inner {
+      animation-name: scrollDown;
+    }
+
+    @keyframes scrollUp {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+
+    @keyframes scrollDown {
+      0% { transform: translateY(-50%); }
+      100% { transform: translateY(0); }
+    }
+
+    .gallery-item {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 15px rgba(139, 111, 71, 0.06);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.08);
+    }
+
+    .gallery-item .overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(224, 122, 95, 0.2);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .gallery-item:hover .overlay {
+      opacity: 1;
+    }
+
+    /* ─── STATS ─── */
+    .stats {
+      background: #7A9E7E;
+      padding: 4rem 5%;
+      text-align: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .stat-item h2 {
+      font-size: 3rem;
+      color: #FFF;
+      font-family: 'Fredoka One', cursive;
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    .stat-item h2.pop {
+      animation: popIn 0.6s ease forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .stat-item p {
+      color: rgba(255,255,255,0.88);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    .testimonials {
+      background: #F5F0E8;
+      overflow: hidden;
+      padding: 5rem 0;
+    }
+
+    .testimonials .section-title,
+    .testimonials .section-subtitle {
+      padding: 0 5%;
+    }
+
+    .testimonials-wrapper {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .testimonials-track {
+      display: flex;
+      gap: 2rem;
+      width: max-content;
+      animation: scrollLoops 50s linear infinite;
+    }
+
+    .testimonials-track:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes scrollLoops {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .testimonial-card {
+      background: #FFF;
+      border-radius: 22px;
+      padding: 2rem;
+      box-shadow: 0 5px 20px rgba(139, 111, 71, 0.06);
+      min-width: 340px;
+      max-width: 340px;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.3s;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(139, 111, 71, 0.12);
+    }
+
+    .testimonial-card::before {
+      content: '"';
+      font-family: 'Fredoka One', cursive;
+      font-size: 4rem;
+      color: #E07A5F;
+      opacity: 0.15;
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      line-height: 1;
+    }
+
+    .testimonial-stars {
+      color: #E07A5F;
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+      letter-spacing: 2px;
+    }
+
+    .testimonial-text {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #6B5B4E;
+      margin-bottom: 1.2rem;
+      font-style: italic;
+    }
+
+    .testimonial-author h4 {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      color: #4A3F35;
+      font-size: 1rem;
+    }
+
+    .testimonial-author p {
+      color: #A08060;
+      font-size: 0.85rem;
+    }
+
+    /* ─── CONTACT ─── */
+    .contact {
+      background: #FAF5EB;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .contact-info {
+      background: #FFF;
+      border-radius: 22px;
+      padding: 2.5rem;
+      box-shadow: 0 5px 20px rgba(139, 111, 71, 0.06);
+    }
+
+    .contact-info h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: #E07A5F;
+    }
+
+    .contact-info-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+      color: #6B5B4E;
+    }
+
+    .contact-info-item .icon {
+      width: 45px;
+      height: 45px;
+      background: #FAF0E6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #E07A5F;
+      font-size: 1.1rem;
+    }
+
+    .contact-form {
+      background: #FFF;
+      border-radius: 22px;
+      padding: 2.5rem;
+      box-shadow: 0 5px 20px rgba(139, 111, 71, 0.06);
+    }
+
+    .contact-form h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: #7A9E7E;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      color: #6B5B4E;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border: 2px solid #F0E6D3;
+      border-radius: 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.3s;
+      outline: none;
+      background: #FAF5EB;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #E07A5F;
+    }
+
+    .form-group textarea {
+      height: 120px;
+      resize: vertical;
+    }
+
+    .btn-submit {
+      background: #7A9E7E;
+      color: #fff;
+      padding: 1rem 2.5rem;
+      border-radius: 50px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .btn-submit:hover {
+      background: #6A8E6E;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(122, 158, 126, 0.3);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #5C4D3C;
+      color: rgba(255,255,255,0.8);
+      padding: 3rem 5% 1.5rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      margin-bottom: 2rem;
+    }
+
+    .footer-col h4 {
+      color: #F0E6D3;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-col p, .footer-col a {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.95rem;
+      line-height: 2;
+      text-decoration: none;
+      display: block;
+      transition: color 0.3s;
+    }
+
+    .footer-col a:hover {
+      color: #E07A5F;
+    }
+
+    .footer-logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem;
+      color: #E07A5F;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .footer-social a {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .footer-social a:hover {
+      background: #E07A5F;
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    /* ─── RESPONSIVE ─── */
+
+    /* Tablet & below (hamburger nav) */
+    @media (max-width: 1024px) {
+      .hamburger {
+        display: flex;
+      }
+
+      nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #FDF8F0;
+        flex-direction: column;
+        padding: 1rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border-radius: 0 0 20px 20px;
+        z-index: 99;
+      }
+
+      nav.active {
+        display: flex;
+      }
+
+      .gallery-scroll {
+        height: 400px;
+        gap: 0.8rem;
+      }
+
+      .gallery-col {
+        gap: 0.8rem;
+      }
+
+      .gallery-col-inner {
+        gap: 0.8rem;
+      }
+
+      .about-row-text h3 {
+        font-size: 1.3rem;
+      }
+
+      .about-row-text p {
+        font-size: 1rem;
+      }
+
+      .testimonial-card {
+        min-width: 300px;
+        max-width: 300px;
+      }
+
+      section {
+        padding: 4rem 5%;
+      }
+
+      .section-title {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      header {
+        padding: 0.8rem 5%;
+      }
+
+      .logo {
+        font-size: 1.4rem;
+      }
+
+      .slides {
+        height: 400px;
+      }
+
+      .slide-title h1 {
+        font-size: 2.4rem;
+      }
+
+      .slide-title p {
+        font-size: 1rem;
+      }
+
+      .slide-caption {
+        font-size: 1rem;
+        padding: 0.8rem 1.5rem;
+        bottom: 60px;
+        white-space: normal;
+        max-width: 90%;
+      }
+
+      .about-row {
+        flex-direction: column !important;
+        gap: 0;
+      }
+
+      .about-row-image {
+        width: 100%;
+      }
+
+      .about-row-image img {
+        height: 240px;
+        border-radius: 22px 22px 0 0 !important;
+      }
+
+      .about-row-text {
+        width: 100%;
+        padding: 1.5rem;
+      }
+
+      .about-row-text h3 {
+        font-size: 1.2rem;
+      }
+
+      .about-row-text p {
+        font-size: 0.95rem;
+      }
+
+      .gallery-scroll {
+        height: 350px;
+        gap: 0.6rem;
+      }
+
+      .gallery-col {
+        gap: 0.6rem;
+      }
+
+      .gallery-col-inner {
+        gap: 0.6rem;
+      }
+
+      .gallery-col:nth-child(3) {
+        display: none;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      section {
+        padding: 3rem 5%;
+      }
+
+      .section-title {
+        font-size: 1.8rem;
+      }
+
+      .section-subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+      }
+
+      .testimonial-card {
+        min-width: 280px;
+        max-width: 280px;
+        padding: 1.5rem;
+      }
+
+      .testimonial-text {
+        font-size: 0.9rem;
+      }
+
+      .stats-grid {
+        gap: 1.5rem;
+      }
+
+      .stat-item h2 {
+        font-size: 2.4rem;
+      }
+
+      .stat-item p {
+        font-size: 1rem;
+      }
+
+      .activities-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .activity-card img {
+        height: 160px;
+      }
+
+      .activity-card-body {
+        padding: 1rem;
+      }
+
+      .activity-card h3 {
+        font-size: 1.1rem;
+      }
+
+      .activity-card p {
+        font-size: 0.85rem;
+      }
+
+      .contact-info,
+      .contact-form {
+        padding: 1.5rem;
+      }
+
+      .btn-submit {
+        padding: 0.9rem 2rem;
+        font-size: 1rem;
+      }
+
+      .footer-grid {
+        gap: 1.5rem;
+      }
+
+      .footer-col h4 {
+        font-size: 1.1rem;
+      }
+    }
+
+    /* Small mobile */
+    @media (max-width: 480px) {
+      .slides {
+        height: 320px;
+      }
+
+      .slide-title h1 {
+        font-size: 1.8rem;
+      }
+
+      .slide-title p {
+        font-size: 0.9rem;
+      }
+
+      .slide-caption {
+        font-size: 0.85rem;
+        padding: 0.6rem 1.2rem;
+        bottom: 50px;
+      }
+
+      .gallery-scroll {
+        height: 300px;
+        gap: 0.4rem;
+      }
+
+      .gallery-col {
+        gap: 0.4rem;
+      }
+
+      .gallery-col-inner {
+        gap: 0.4rem;
+      }
+
+      .activities-grid {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+
+      .activity-card img {
+        height: 180px;
+      }
+
+      section {
+        padding: 2.5rem 5%;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+      }
+
+      .section-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .testimonial-card {
+        min-width: 260px;
+        max-width: 260px;
+        padding: 1.2rem;
+      }
+
+      .testimonial-stars {
+        font-size: 0.9rem;
+      }
+
+      .testimonial-text {
+        font-size: 0.85rem;
+      }
+
+      .stat-item h2 {
+        font-size: 2rem;
+      }
+
+      .stat-item p {
+        font-size: 0.9rem;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2rem;
+      }
+
+      .footer-social {
+        justify-content: center;
+      }
+
+      .contact-info,
+      .contact-form {
+        padding: 1.5rem;
+      }
+
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
+        padding: 0.7rem 1rem;
+      }
+
+      .about-row-image img {
+        height: 180px;
+      }
+
+      .about-row-text {
+        padding: 1.2rem;
+      }
+
+      .about-row-text h3 {
+        font-size: 1.1rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ═══════ LOADING SCREEN ═══════ -->
+  <div id="loader">
+    <div class="loader-icon">🧸</div>
+    <div class="loader-title">Day Care</div>
+    <div class="loader-msg">Where little minds grow, play and shine</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- ═══════ HEADER ═══════ -->
+  <header>
+    <a href="#" class="logo"><span class="logo-icon">🧸</span>Day Care</a>
+    <button class="hamburger" onclick="document.querySelector('nav').classList.toggle('active')" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#activities">Activities</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- ═══════ HERO SLIDESHOW ═══════ -->
+  <section class="hero" id="home">
+    <div class="slideshow">
+      <div class="slides">
+
+        <div class="slide active">
+          <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=80" alt="Child playing" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Every child is a star waiting to shine!</div>
+        </div>
+
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&q=80" alt="Kids studying" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Learning through play is the best way to grow!</div>
+        </div>
+
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=1200&q=80" alt="Child outdoors" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Little hands, big dreams!</div>
+        </div>
+
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=1200&q=80" alt="Child painting" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Where curiosity meets creativity!</div>
+        </div>
+
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=1200&q=80" alt="Kids playing together" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Growing brighter every single day!</div>
+        </div>
+
+        <div class="slide">
+          <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=1200&q=80" alt="Child with blocks" loading="lazy">
+          <div class="slide-overlay"></div>
+          <div class="slide-title">
+            <h1>Welcome to Day Care</h1>
+            <p>Where little minds grow, play and shine</p>
+          </div>
+          <div class="slide-caption">Making memories that last a lifetime!</div>
+        </div>
+
+      </div>
+
+      <div class="slide-dots">
+        <span class="dot active" data-index="0"></span>
+        <span class="dot" data-index="1"></span>
+        <span class="dot" data-index="2"></span>
+        <span class="dot" data-index="3"></span>
+        <span class="dot" data-index="4"></span>
+        <span class="dot" data-index="5"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ ABOUT ═══════ -->
+  <section class="about" id="about">
+    <h2 class="section-title">About Our Day Care</h2>
+    <p class="section-subtitle">We nurture curiosity, creativity, and confidence every single day.</p>
+    <div class="about-rows">
+
+      <div class="about-row">
+        <div class="about-row-image">
+          <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=600&q=80" alt="Kids playing with toys" loading="lazy">
+        </div>
+        <div class="about-row-text">
+          <h3>Play-Based Learning</h3>
+          <p>Children explore, create, and learn through guided play in a safe environment. Our approach builds social skills, confidence, and a love for discovery.</p>
+        </div>
+      </div>
+
+      <div class="about-row">
+        <div class="about-row-image">
+          <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&q=80" alt="Kids reading" loading="lazy">
+        </div>
+        <div class="about-row-text">
+          <h3>Early Education</h3>
+          <p>Structured learning programs introduce letters, numbers, and problem-solving through fun, age-appropriate activities and story time sessions.</p>
+        </div>
+      </div>
+
+      <div class="about-row">
+        <div class="about-row-image">
+          <img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=600&q=80" alt="Kids playing" loading="lazy">
+        </div>
+        <div class="about-row-text">
+          <h3>Social Development</h3>
+          <p>Group activities teach sharing, cooperation, and communication. Children build friendships and learn to navigate the world around them.</p>
+        </div>
+      </div>
+
+      <div class="about-row">
+        <div class="about-row-image">
+          <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&q=80" alt="Kids dancing" loading="lazy">
+        </div>
+        <div class="about-row-text">
+          <h3>Creative Expression</h3>
+          <p>Music, dance, art, and drama help children express themselves. Creative activities boost imagination and develop fine motor skills.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════ ACTIVITIES ═══════ -->
+  <section class="activities" id="activities">
+    <h2 class="section-title">Our Activities</h2>
+    <p class="section-subtitle">Every day is a new adventure filled with fun and discovery!</p>
+    <div class="activities-grid">
+      <div class="activity-card">
+        <img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400&q=80" alt="Creative play" loading="lazy">
+        <div class="activity-card-body">
+          <h3>Creative Arts</h3>
+          <p>Painting, crafting, drawing — little hands create big masterpieces!</p>
+        </div>
+      </div>
+      <div class="activity-card">
+        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Story time" loading="lazy">
+        <div class="activity-card-body">
+          <h3>Story Time</h3>
+          <p>Magical stories that spark imagination and a love for reading.</p>
+        </div>
+      </div>
+      <div class="activity-card">
+        <img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=400&q=80" alt="Outdoor play" loading="lazy">
+        <div class="activity-card-body">
+          <h3>Outdoor Play</h3>
+          <p>Running, climbing, and exploring in our safe playground.</p>
+        </div>
+      </div>
+      <div class="activity-card">
+        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&q=80" alt="Music and dance" loading="lazy">
+        <div class="activity-card-body">
+          <h3>Music &amp; Dance</h3>
+          <p>Singing, dancing, and making joyful noise together!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ STATS ═══════ -->
+  <section class="stats" id="stats">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <h2 class="stat-number" data-target="250" data-suffix="+">0+</h2>
+        <p>Happy Children</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number" data-target="10" data-suffix="+">0+</h2>
+        <p>Years Experience</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number" data-target="98" data-suffix="%">0%</h2>
+        <p>Parent Satisfaction</p>
+      </div>
+      <div class="stat-item">
+        <h2 class="stat-number" data-target="15" data-suffix="+">0+</h2>
+        <p>Qualified Staff</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ GALLERY ═══════ -->
+  <section class="gallery" id="gallery">
+    <h2 class="section-title">Our Gallery</h2>
+    <p class="section-subtitle">A peek into the fun, laughter, and learning at our daycare!</p>
+    <div class="gallery-scroll">
+
+      <div class="gallery-col"><div class="gallery-col-inner">
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=400&q=80" alt="Kids playing together" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=400&q=80" alt="Child painting" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400&q=80" alt="Child playing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?w=400&q=80" alt="Kids dancing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Storytime" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&q=80" alt="Kids singing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=400&q=80" alt="Kids playing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=400&q=80" alt="Kids playing together" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=400&q=80" alt="Child painting" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400&q=80" alt="Child playing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?w=400&q=80" alt="Kids dancing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Storytime" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=400&q=80" alt="Kids singing" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1549692520-acc6669e2f0c?w=400&q=80" alt="Kids playing" loading="lazy"></div>
+      </div></div>
+
+      <div class="gallery-col"><div class="gallery-col-inner">
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400&q=80" alt="Playing with blocks" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=400&q=80" alt="Kids with toys" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=400&q=80" alt="Outdoor fun" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=400&q=80" alt="Children having fun" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&q=80" alt="Music time" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&q=80" alt="Kids learning" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400&q=80" alt="Playing with blocks" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=400&q=80" alt="Kids with toys" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=400&q=80" alt="Outdoor fun" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=400&q=80" alt="Children having fun" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&q=80" alt="Music time" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&q=80" alt="Kids learning" loading="lazy"></div>
+      </div></div>
+
+      <div class="gallery-col"><div class="gallery-col-inner">
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400&q=80" alt="Child exploring" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=400&q=80" alt="Group play" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=400&q=80" alt="Art class" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400&q=80" alt="Building blocks" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Reading corner" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=400&q=80" alt="Outdoor adventure" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=400&q=80" alt="Playtime fun" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400&q=80" alt="Child exploring" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1491438590914-bc09fcaaf77a?w=400&q=80" alt="Group play" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?w=400&q=80" alt="Art class" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1596464716127-f2a82984de30?w=400&q=80" alt="Building blocks" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&q=80" alt="Reading corner" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1634128221889-82ed6efebfc3?w=400&q=80" alt="Outdoor adventure" loading="lazy"></div>
+        <div class="gallery-item"><div class="overlay"></div><img src="https://images.unsplash.com/photo-1588072432836-e10032774350?w=400&q=80" alt="Playtime fun" loading="lazy"></div>
+      </div></div>
+
+    </div>
+  </section>
+
+  <!-- ═══════ TESTIMONIALS ═══════ -->
+  <section class="testimonials">
+    <h2 class="section-title">What Parents Say</h2>
+    <p class="section-subtitle">Hear from the families who trust us with their little ones.</p>
+    <div class="testimonials-wrapper">
+      <div class="testimonials-track">
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Day Care has been a blessing for our family. My daughter has blossomed so much — she's more confident, curious, and comes home with the biggest smile every day!"
+          </p>
+          <div class="testimonial-author">
+            <h4>Sarah Johnson</h4>
+            <p>Mother of Emma, 3</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "The teachers here are incredible. They truly care about each child's development. Our son learned his ABCs and made best friends."
+          </p>
+          <div class="testimonial-author">
+            <h4>Mike Chen</h4>
+            <p>Father of Leo, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "As a first-time mom, I was nervous about daycare. The team here made the transition so smooth. The love and attention they give each child is extraordinary."
+          </p>
+          <div class="testimonial-author">
+            <h4>Amara Okafor</h4>
+            <p>Mother of Zara, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Our twins absolutely love going to Day Care every morning. The structured activities and free play balance is perfect for their energy levels."
+          </p>
+          <div class="testimonial-author">
+            <h4>David &amp; Lisa Park</h4>
+            <p>Parents of Mason &amp; Mia, 3</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "I love the daily updates and photos we receive. It gives me peace of mind knowing my child is happy and well cared for throughout the day."
+          </p>
+          <div class="testimonial-author">
+            <h4>Rachel Green</h4>
+            <p>Mother of Noah, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "The outdoor play area is fantastic. My son has become so much more active and confident since joining. The staff truly go above and beyond."
+          </p>
+          <div class="testimonial-author">
+            <h4>James Wilson</h4>
+            <p>Father of Oliver, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "What sets Day Care apart is the curriculum. My daughter started reading at 4 and her math skills amaze everyone. The foundation built here is incredible."
+          </p>
+          <div class="testimonial-author">
+            <h4>Priya Sharma</h4>
+            <p>Mother of Aanya, 5</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Flexible hours, nutritious meals, and a warm environment — Day Care checks all the boxes. Our whole family feels the positive impact."
+          </p>
+          <div class="testimonial-author">
+            <h4>Carlos Mendez</h4>
+            <p>Father of Sofia, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "My son has special needs and the team at Day Care has been incredibly supportive. They worked with us to create a plan that helps him thrive."
+          </p>
+          <div class="testimonial-author">
+            <h4>Emily Thompson</h4>
+            <p>Mother of Ethan, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "We interviewed five daycares before choosing this one. The warm atmosphere, qualified teachers, and focus on child development made it an easy decision."
+          </p>
+          <div class="testimonial-author">
+            <h4>Kevin O'Brien</h4>
+            <p>Father of Lily, 3</p>
+          </div>
+        </div>
+
+        <!-- duplicated for seamless loop -->
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Day Care has been a blessing for our family. My daughter has blossomed so much — she's more confident, curious, and comes home with the biggest smile every day!"
+          </p>
+          <div class="testimonial-author">
+            <h4>Sarah Johnson</h4>
+            <p>Mother of Emma, 3</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "The teachers here are incredible. They truly care about each child's development. Our son learned his ABCs and made best friends."
+          </p>
+          <div class="testimonial-author">
+            <h4>Mike Chen</h4>
+            <p>Father of Leo, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "As a first-time mom, I was nervous about daycare. The team here made the transition so smooth. The love and attention they give each child is extraordinary."
+          </p>
+          <div class="testimonial-author">
+            <h4>Amara Okafor</h4>
+            <p>Mother of Zara, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Our twins absolutely love going to Day Care every morning. The structured activities and free play balance is perfect for their energy levels."
+          </p>
+          <div class="testimonial-author">
+            <h4>David &amp; Lisa Park</h4>
+            <p>Parents of Mason &amp; Mia, 3</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "I love the daily updates and photos we receive. It gives me peace of mind knowing my child is happy and well cared for throughout the day."
+          </p>
+          <div class="testimonial-author">
+            <h4>Rachel Green</h4>
+            <p>Mother of Noah, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "The outdoor play area is fantastic. My son has become so much more active and confident since joining. The staff truly go above and beyond."
+          </p>
+          <div class="testimonial-author">
+            <h4>James Wilson</h4>
+            <p>Father of Oliver, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "What sets Day Care apart is the curriculum. My daughter started reading at 4 and her math skills amaze everyone."
+          </p>
+          <div class="testimonial-author">
+            <h4>Priya Sharma</h4>
+            <p>Mother of Aanya, 5</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "Flexible hours, nutritious meals, and a warm environment — Day Care checks all the boxes."
+          </p>
+          <div class="testimonial-author">
+            <h4>Carlos Mendez</h4>
+            <p>Father of Sofia, 2</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "My son has special needs and the team at Day Care has been incredibly supportive."
+          </p>
+          <div class="testimonial-author">
+            <h4>Emily Thompson</h4>
+            <p>Mother of Ethan, 4</p>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <p class="testimonial-text">
+            "We interviewed five daycares before choosing this one. The warm atmosphere made it an easy decision."
+          </p>
+          <div class="testimonial-author">
+            <h4>Kevin O'Brien</h4>
+            <p>Father of Lily, 3</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ CONTACT ═══════ -->
+  <section class="contact" id="contact">
+    <h2 class="section-title">Get In Touch</h2>
+    <p class="section-subtitle">Ready to give your child the best start? We would love to hear from you!</p>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h3>Visit Us</h3>
+        <div class="contact-info-item">
+          <span class="icon">A</span>
+          <span>123 Sunshine Lane, Happy Valley, CA 90210</span>
+        </div>
+        <div class="contact-info-item">
+          <span class="icon">P</span>
+          <span>+1 (555) 123-4567</span>
+        </div>
+        <div class="contact-info-item">
+          <span class="icon">@</span>
+          <span>hello@daycare.com</span>
+        </div>
+        <div class="contact-info-item">
+          <span class="icon">H</span>
+          <span>Mon -- Fri: 7:00 AM - 6:00 PM</span>
+        </div>
+        <div style="margin-top:1.5rem; border-radius:18px; overflow:hidden; box-shadow:0 4px 15px rgba(139,111,71,0.06);">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3305.067634218542!2d-118.2563!3d34.0522!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzTCsDAzJzA4LjAiTiAxMThCMTUnMjIuNyJX!5e0!3m2!1sen!2sus!4v1" width="100%" height="200" style="border:0; display:block;" allowfullscreen="" loading="lazy"></iframe>
+        </div>
+      </div>
+      <form class="contact-form" onsubmit="event.preventDefault(); alert('Thanks for your interest! We will get back to you soon.'); this.reset();">
+        <h3>Send Us a Message</h3>
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" placeholder="e.g. Jane Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="hello@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="form-group">
+          <label for="child-age">Child's Age</label>
+          <select id="child-age">
+            <option value="">Select age...</option>
+            <option value="0-1">0-1 years</option>
+            <option value="1-2">1-2 years</option>
+            <option value="2-3">2-3 years</option>
+            <option value="3-4">3-4 years</option>
+            <option value="4-5">4-5 years</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Tell us about your child and how we can help..." required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═══════ FOOTER ═══════ -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-logo">Day Care</div>
+        <p>Where little minds grow, play and shine. We provide a loving, safe, and nurturing environment for your children.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Facebook">F</a>
+          <a href="#" aria-label="Instagram">I</a>
+          <a href="#" aria-label="Twitter">X</a>
+          <a href="#" aria-label="YouTube">Y</a>
+          <a href="#" aria-label="Pinterest">P</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="#about">About Us</a>
+        <a href="#activities">Activities</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h4>Programs</h4>
+        <a href="#">Infants (0-1)</a>
+        <a href="#">Toddlers (1-2)</a>
+        <a href="#">Preschool (2-4)</a>
+        <a href="#">Pre-K (4-5)</a>
+        <a href="#">Summer Camp</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Info</h4>
+        <p>123 Sunshine Lane</p>
+        <p>+1 (555) 123-4567</p>
+        <p>hello@daycare.com</p>
+        <p>Mon-Fri 7AM-6PM</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Day Care. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ═══════ SLIDESHOW + STATS COUNTER + SMOOTH SCROLL ═══════ -->
+  <script>
+    // ── About Slide-in Animation (repeats on every scroll) ──
+    (function() {
+      var aboutItems = document.querySelectorAll('.about-row-image, .about-row-text');
+      if (aboutItems.length === 0) return;
+
+      function trigger(el) {
+        el.classList.remove('in-view');
+        void el.offsetWidth;
+        el.classList.add('in-view');
+      }
+
+      setTimeout(function() {
+        var obs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              trigger(entry.target);
+            } else {
+              entry.target.classList.remove('in-view');
+            }
+          });
+        }, { threshold: 0.15 });
+
+        aboutItems.forEach(function(item) {
+          obs.observe(item);
+        });
+      }, 2100);
+    })();
+
+    // ─── Loading Screen ───
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2000);
+    });
+
+    // ─── Slideshow ───
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let currentSlide = 0;
+    let slideInterval;
+
+    function goToSlide(index) {
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === index);
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === index);
+      });
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      goToSlide((currentSlide + 1) % slides.length);
+    }
+
+    function startSlideshow() {
+      slideInterval = setInterval(nextSlide, 3000);
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', function() {
+        clearInterval(slideInterval);
+        goToSlide(parseInt(this.dataset.index));
+        startSlideshow();
+      });
+    });
+
+    startSlideshow();
+
+    // ─── Stats Counter (pops & counts every time) ───
+    var statsSection = document.querySelector('.stats');
+    var statsObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          var numbers = document.querySelectorAll('.stat-number');
+          numbers.forEach(function(el) {
+            el.classList.remove('pop');
+            el.textContent = '0' + (el.dataset.suffix || '');
+            void el.offsetWidth;
+            el.classList.add('pop');
+            var target = parseInt(el.dataset.target);
+            var suffix = el.dataset.suffix || '';
+            var duration = 1000;
+            var stepTime = 16;
+            var steps = duration / stepTime;
+            var increment = target / steps;
+            var current = 0;
+            var timer = setInterval(function() {
+              current += increment;
+              if (current >= target) {
+                current = target;
+                clearInterval(timer);
+              }
+              el.textContent = Math.floor(current) + suffix;
+            }, stepTime);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    statsObserver.observe(statsSection);
+
+    // ─── Smooth Scroll ───
+    document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+        document.querySelector('nav').classList.remove('active');
+      });
+    });
+  </script>
+
+</body>
+</html>
